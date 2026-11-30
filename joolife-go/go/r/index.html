@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>이동 중 — JooLife</title>
+<!-- 배포 위치: /go/r/index.html  (links.json 과 같은 폴더)
+     용도: 브릿지 랜딩이 없는 CPA 캠페인 링크를 '클릭 가능 + 계측 가능'하게 만드는 경유 페이지.
+     광고 심사용 랜딩으로 쓰지 말 것(내용 없는 페이지는 심사에서 거절됨). 블로그·카페·쓰레드 링크 전용.
+     이 페이지는 외부 스크립트에 의존하지 않는다(어느 호스트에 올려도 같은 방식으로 동작). -->
+<style>
+ body{margin:0;font-family:Pretendard,-apple-system,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;
+      background:#F2F4F6;color:#191F28;display:flex;min-height:100vh;align-items:center;justify-content:center}
+ .box{background:#fff;border:1px solid #E5E8EB;border-radius:24px;padding:28px 24px;max-width:420px;margin:16px;text-align:center}
+ h1{font-size:19px;margin:0 0 8px}
+ p{font-size:14px;line-height:1.6;color:#4E5968;margin:0 0 14px}
+ a.btn{display:inline-block;background:#3182F6;color:#fff;text-decoration:none;font-weight:600;
+       padding:13px 20px;border-radius:12px;font-size:15px}
+ .small{font-size:12px;color:#8B95A1;margin-top:16px}
+</style>
+</head>
+<body>
+<div class="box">
+  <h1>안내 페이지로 이동합니다</h1>
+  <p id="msg">잠시만 기다려 주세요. 자동으로 넘어가지 않으면 아래 버튼을 눌러 주세요.</p>
+  <p><a class="btn" id="go" href="#" rel="nofollow sponsored noopener">계속하기</a></p>
+  <p class="small">이 페이지에는 광고(제휴) 링크가 포함되어 있습니다. 운영: 쥬라프 · 문의 biojuho@gmail.com</p>
+</div>
+<script>
+(function () {
+  'use strict';
+  /* 허용 호스트 — 이 목록 밖으로는 절대 보내지 않는다(열린 리다이렉트 방지) */
+  var ALLOW = ['appu.kr', 'albarich.com', 'dbdbdeep.com', 'iryan.kr', 'bitl.kr', 'deg.kr',
+               'adpick.co.kr', 'adpot.kr', 'adlix.co.kr'];
+  var MIRROR = 'https://abacus.jasoncameron.dev/hit/joolife.io.kr/';
+  var SUPABASE = 'https://oeoboplyxfnuiireeoiy.supabase.co/functions/v1/lc-track';
+
+  var q = new URLSearchParams(location.search);
+  var c = (q.get('c') || '').replace(/[^0-9A-Za-z_-]/g, '').slice(0, 24);
+  var srcRaw = String(q.get('utm_source') || '').toLowerCase().replace(/[^a-z0-9_-]/g, '').slice(0, 20);
+  var SRC_OK = { naver: 1, daangn: 1, threads: 1, blogspot: 1, tistory: 1, x: 1, google: 1,
+                 kakao: 1, toss: 1, youtube: 1, meta: 1, email: 1, direct: 1 };
+  var src = SRC_OK[srcRaw] ? srcRaw : (srcRaw ? 'other' : (document.referrer ? 'other' : 'none'));
+
+  var btn = document.getElementById('go'), msg = document.getElementById('msg');
+  if (!c) { msg.textContent = '주소가 올바르지 않습니다.'; return; }
+
+  function day() {
+    var t = new Date(Date.now() + 9 * 3600 * 1000), p = function (x) { return (x < 10 ? '0' : '') + x; };
+    return '' + t.getUTCFullYear() + p(t.getUTCMonth() + 1) + p(t.getUTCDate());
+  }
+  function hit(key) {
+    try {
+      var im = new Image(1, 1);
+      im.src = MIRROR + key;
+    } catch (e) {}
+  }
+  function beacon(event, target) {
+    try {
+      var body = JSON.stringify({
+        event: event, path: location.pathname, target: target,
+        utm_source: q.get('utm_source'), utm_medium: q.get('utm_medium'),
+        utm_campaign: q.get('utm_campaign'), utm_content: q.get('utm_content'), device: 'mobile'
+      });
+      if (navigator.sendBeacon && navigator.sendBeacon(SUPABASE, new Blob([body], { type: 'text/plain' }))) return;
+      if (window.fetch) fetch(SUPABASE, { method: 'POST', body: body, keepalive: true, mode: 'cors',
+        credentials: 'omit', headers: { 'Content-Type': 'text/plain' } }).catch(function () {});
+    } catch (e) {}
+  }
+
+  /* pv = 이 링크가 열렸다(블로그 클릭이 여기까지 왔다). cta = 자동 이동 전에 버튼을 직접 눌렀다. */
+  var d0 = day();
+  hit(d0 + '-r-pvtot');
+  hit(d0 + '-r-pv-' + src);
+  beacon('pageview');
+
+  fetch('links.json', { credentials: 'omit' })
+    .then(function (r) { return r.json(); })
+    .then(function (map) {
+      var v = map[c];
+      if (!v) { msg.textContent = '이 안내는 종료되었습니다.'; return; }
+      var u; try { u = new URL(v); } catch (e) { msg.textContent = '주소가 올바르지 않습니다.'; return; }
+      if (ALLOW.indexOf(u.hostname) < 0) { msg.textContent = '이동할 수 없는 주소입니다.'; return; }
+      /* UTM은 우리 페이지 주소에만 붙인다 — 광고주 링크는 파라미터를 바꾸지 않고 그대로 넘긴다 */
+      btn.setAttribute('href', v);
+      btn.setAttribute('data-campaign', 'r_' + c);
+      /* 계측 비콘이 나갈 여유를 남기고 이동한다 */
+      setTimeout(function () { location.replace(v); }, 250);
+    })
+    .catch(function () { msg.textContent = '잠시 후 다시 시도해 주세요.'; });
+  btn.addEventListener('click', function () {
+    hit(d0 + '-r-cta-' + src);
+    beacon('cta_click', 'r_' + c + '@click');
+  });
+}());
+</script>
+</body>
+</html>
