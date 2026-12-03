@@ -166,6 +166,64 @@
   var IS_PROD = ALLOWED_HOSTS.test(host);
   var ENDPOINT = /(^|\.)joolife\.io\.kr$/.test(host) ? NETLIFY_PROXY_ENDPOINT : SUPABASE_ENDPOINT;
 
+  /* ==========================================================================
+     읽기용 카운터 미러 (Abacus)
+     lc-track(Supabase)은 쓰기 전용이라 쌓인 숫자를 아무도 읽을 수 없다. 같은 이벤트를
+     공개 카운터에 한 번 더 찍어 키·대시보드 없이 숫자를 읽는다(2026-11-30 추가).
+     - 싣는 값: KST 날짜 · 페이지 slug · 이벤트 · utm_source 뿐(개인정보 없음).
+     - 실패·차단(광고 차단기)은 조용히 무시한다. 원본 기록은 Supabase 그대로.
+     - 키 형식은 joolife 랜딩 리포트(work/cpa-tracking/report.py)와 같다.
+     ========================================================================== */
+  var MIRROR = 'https://abacus.jasoncameron.dev/hit/joolife.io.kr/';
+  var MIRROR_SRC = { naver: 1, daangn: 1, threads: 1, blogspot: 1, tistory: 1, x: 1, google: 1,
+                     kakao: 1, toss: 1, youtube: 1, meta: 1, email: 1, direct: 1, other: 1 };
+  function mirrorDay() {
+    var t = new Date(Date.now() + 9 * 3600 * 1000), p = function (x) { return (x < 10 ? '0' : '') + x; };
+    return '' + t.getUTCFullYear() + p(t.getUTCMonth() + 1) + p(t.getUTCDate());
+  }
+  function mirrorSlug() {
+    var m = /\/go\/([a-z0-9-]+)\//.exec(location.pathname);
+    if (m) return m[1];
+    return /\/go\/?$/.test(location.pathname) ? 'go-index' : null;
+  }
+  function mirrorSrc() {
+    var raw = attr && attr.utm_source ? String(attr.utm_source) : '';
+    var s = raw.toLowerCase().replace(/[^a-z0-9_-]/g, '').slice(0, 20);
+    if (s && MIRROR_SRC[s]) return s;
+    if (s) return 'other';
+    return refHost() ? 'other' : 'none';
+  }
+  function mirrorHit(key) {
+    var url = MIRROR + key;
+    try {
+      if (w.fetch) { w.fetch(url, { mode: 'no-cors', keepalive: true, credentials: 'omit' }).catch(function () {}); return; }
+      var im = new Image(1, 1); im.src = url;
+    } catch (e) {}
+  }
+  function mirrorCount(event, target, extra) {
+    try {
+      var slug = mirrorSlug();
+      if (!slug) return;
+      var base = mirrorDay() + '-' + slug + '-', src = mirrorSrc();
+      if (event === 'pageview') {
+        if (target === 'bfcache_restore') return;          // 같은 방문을 두 번 세지 않는다
+        mirrorHit(base + 'pvtot');
+        mirrorHit(base + 'pv-' + src);
+      } else if (event === 'cta_click') {
+        mirrorHit(base + 'cta-' + src);
+        var c = attr && attr.utm_content ? String(attr.utm_content).toLowerCase().replace(/[^a-z0-9_-]/g, '').slice(0, 24) : '';
+        if (c) mirrorHit(base + 'cta-' + src + '-' + c);
+      } else if (event === 'scroll_depth') {
+        if (target === '50' || target === '90') mirrorHit(base + 'c' + target);
+      } else if (event === 'page_exit' && extra && typeof extra.dwell_ms === 'number') {
+        var ms = extra.dwell_ms;
+        if (ms >= 180000) mirrorHit(base + 'dw180');
+        else if (ms >= 60000) mirrorHit(base + 'dw60');
+        else if (ms >= 15000) mirrorHit(base + 'dw15');
+      }
+    } catch (e) {}
+  }
+
   function randomHex(bytes) {
     try {
       var a = new Uint8Array(bytes);
@@ -294,6 +352,7 @@
         return;
       }
 
+      mirrorCount(event, target, extra);   // 읽기용 카운터(Abacus) — 실패해도 조용히 넘어간다
       var body = JSON.stringify(payload);
       if (n.sendBeacon && n.sendBeacon(ENDPOINT, new Blob([body], { type: 'text/plain' }))) return;
       if (w.fetch) {
