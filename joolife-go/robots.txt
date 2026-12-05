@@ -1,4 +1,5 @@
+# 호스트 전체 규칙은 https://biojuho.github.io/robots.txt 입니다.
 User-agent: *
 Allow: /
 
-Sitemap: https://biojuho.github.io/joolife-go/sitemap.xml
+Sitemap: https://biojuho.github.io/sitemap.xml
