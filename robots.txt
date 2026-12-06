@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
-Sitemap: https://biojuho.github.io/life-calculator/sitemap.xml
-Sitemap: https://biojuho.github.io/joolife-go/sitemap.xml
+
+Sitemap: https://biojuho.github.io/sitemap.xml

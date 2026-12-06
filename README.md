@@ -1,12 +1,13 @@
 # biojuho.github.io
 
-쥬라프(JooLife) 통합 포털 및 제휴·사전확인 안내 허브(`joolife-go/`) 저장소입니다.
+쥬라프(개인사업자 266-31-02086)가 운영하는 생활계산서의 루트 사이트입니다. 계산기 본문은 [생활계산서](https://biojuho.github.io/life-calculator/)에 있습니다.
 
 ## 구성
-- `index.html`: [생활계산서(17종)](https://biojuho.github.io/life-calculator/) 및 [JooLife 안내 허브(16종)](https://biojuho.github.io/joolife-go/go/) 통합 포털
-- `joolife-go/index.html`: `/joolife-go/` 루트 진입 시 UTM 쿼리를 보존해 `/joolife-go/go/`로 이동
-- `joolife-go/go/moving/index.html`: `/joolife-go/go/moving/` 레거시 경로 진입 시 UTM 쿼리를 보존해 `/joolife-go/go/moving-compare/`로 이동
+- `index.html`: 사이트 소개와 계산기 허브. 소개·연락처·개인정보처리방침·이용약관·광고/제휴 안내·계산 기준으로 이어집니다.
+- `privacy/`, `contact/`, `terms/`: 루트에서 관리하는 개인정보처리방침, 연락처, 이용약관. JooLife 개인정보 주소는 이 방침으로 이동합니다.
+- `sitemap.xml`: 사이트맵 인덱스. `sitemap-root.xml`과 생활계산서 사이트맵을 가리키고, `robots.txt`가 이 인덱스를 선언합니다.
+- `joolife-go/go/`: 제휴·사전확인 안내. 주소는 유지하고 검색 색인에서는 제외합니다(`noindex`). 루트 메뉴와 사이트맵에는 넣지 않습니다.
 - `joolife-go/assets/js/track_v2.js`: 비식별 이벤트·UTM·SubID 어트리뷰션 스크립트
 
 ## 자동 검증
-PR 및 `main` 푸시 시 `.github/workflows/verify-site.yml`에서 사이트맵 경로·리다이렉트·내부 링크 무결성을 검사합니다.
+PR 및 `main` 푸시 시 `.github/workflows/verify-site.yml`이 `.github/scripts/verify-site.sh`로 사이트맵 경로, 광고 랜딩 `noindex`, 내부 링크를 검사합니다.
