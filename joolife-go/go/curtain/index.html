@@ -23,7 +23,7 @@
 <script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "WebPage", "name": "광고 | 커튼·블라인드 무료 방문 실측 사전 확인 — JooLife", "url": "https://biojuho.github.io/joolife-go/go/curtain/", "description": "창 개수·원단 유형·입주 시기·시공 지역 4가지만 고르면 무료 방문 실측 대상 여부와 준비 사항을 30초 안에 확인할 수 있습니다.", "inLanguage": "ko-KR", "isPartOf": {"@type": "WebSite", "name": "JooLife", "url": "https://biojuho.github.io/joolife-go/"}}, {"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "JooLife", "item": "https://biojuho.github.io/joolife-go/"}, {"@type": "ListItem", "position": 2, "name": "안내 목록", "item": "https://biojuho.github.io/joolife-go/go/"}, {"@type": "ListItem", "position": 3, "name": "광고 | 커튼·블라인드 무료 방문 실측 사전 확인 — JooLife", "item": "https://biojuho.github.io/joolife-go/go/curtain/"}]}, {"@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "방문 실측을 받으면 꼭 계약해야 하나요?", "acceptedAnswer": {"@type": "Answer", "text": "광고주 안내 기준 실측과 원단 샘플 확인 자체는 무료이며, 견적을 들은 뒤 계약 여부는 본인이 결정합니다. 다만 시공 가능 지역과 최소 창 기준은 제휴사 확인이 필요합니다."}}, {"@type": "Question", "name": "창 가로·세로 크기를 미리 재두어야 하나요?", "acceptedAnswer": {"@type": "Answer", "text": "미리 재두지 않아도 됩니다. 시공 기사가 현장에서 창폭·높이·커튼박스 깊이를 직접 측정한 뒤 견적을 산출합니다."}}, {"@type": "Question", "name": "제주·도서산간이나 아직 입주가 3개월 넘게 남은 경우도 신청할 수 있나요?", "acceptedAnswer": {"@type": "Answer", "text": "일부 도서산간 지역은 무료 방문 실측 대상에서 제외될 수 있고, 입주가 3개월 이상 남았다면 입주 2~4주 전에 신청하는 편이 원단 재고와 일정 조율에 유리합니다."}}, {"@type": "Question", "name": "선택한 창 개수·지역 정보가 서버에 저장되나요?", "acceptedAnswer": {"@type": "Answer", "text": "아니요. 이 페이지의 4문항 선택값은 브라우저 화면 안내에만 쓰이며 서버에 전송·저장하지 않습니다."}}]}]}</script>
 <script src="/joolife-go/assets/js/track_v2.js" defer></script>
 </head>
-<body data-vertical="curtain" data-campaign="adlix_curtain_12541809" data-ab-exp="exp_curtain_h1_v2" data-ab-b-h1="커튼·블라인드 방문 실측 0원, 내 지역 대상인지 30초 확인">
+<body data-vertical="curtain" data-campaign="adlix_curtain_6936826" data-link-id="12541809" data-ab-exp="exp_curtain_h1_v2" data-ab-b-h1="커튼·블라인드 방문 실측 0원, 내 지역 대상인지 30초 확인">
 <div class="wrap">
   <header class="top-bar">
     <a class="brand" href="/joolife-go/go/"><span class="brand-dot">J</span> JooLife 안내</a>
@@ -144,10 +144,14 @@
         시공 2~4주 전이나 방문 가능 지역 확정 뒤에 신청하시는 편이 정확합니다. 아래 버튼으로 현재 조건 요약이나 링크를 저장해 두세요.
       </div>
 
-      <a class="cta" id="resultCta" href="https://appu.kr/?i=12541809" target="_blank" rel="sponsored noopener noreferrer" data-cta="adlix_curtain" data-cta-slot="quiz_result">
+      <a class="cta" id="resultCta" href="https://appu.kr/?i=12541809" target="_blank" rel="sponsored nofollow noopener noreferrer" data-cta="adlix_curtain_6936826" data-cta-slot="quiz_result" data-fallback-url="https://biojuho.github.io/life-calculator/tools/moving/">
         내 조건으로 무료 방문 실측 확인하기 (광고)
-        <small>제휴사 공식 방문견적 신청 페이지로 이동</small>
+        <small>제휴사 공식 방문견적 신청 페이지로 이동 · 실측·견적 무료, 계약 강요 없음</small>
       </a>
+
+      <p class="fine" style="font-size:.82rem;color:#5b5346;margin:10px 0 0">
+        방문 실측과 원단 샘플 확인은 무료이고, 견적을 본 뒤 시공 여부는 본인이 결정합니다. 시공 가능 지역·최소 창 기준·원단 재고는 제휴사 확인이 필요합니다. 개인정보는 제휴사 페이지에서 입력하며 제휴사 처리방침이 적용됩니다.
+      </p>
 
       <div class="cta-sub-row">
         <button type="button" class="btn-ghost" id="btnCopy">내 조건 요약 복사</button>
@@ -307,8 +311,9 @@
     stickyCta.textContent = '무료 방문 실측 확인';
     stickyCta.setAttribute('href', PAID_URL);
     stickyCta.setAttribute('target', '_blank');
-    stickyCta.setAttribute('rel', 'sponsored noopener noreferrer');
-    stickyCta.setAttribute('data-cta', 'adlix_curtain');
+    stickyCta.setAttribute('rel', 'sponsored nofollow noopener noreferrer');
+    stickyCta.setAttribute('data-cta', 'adlix_curtain_6936826');
+    stickyCta.setAttribute('data-cta-slot', 'sticky_paid');
   }
 
   function updateProgress() {

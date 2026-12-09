@@ -4,12 +4,13 @@
 > 모든 제휴 안내 페이지 상단에 공정거래위원회 확정형 경제적 이해관계 고지가 표기되어 있으며, 진단 선택값은 서버에 저장하지 않습니다.
 
 ## 핵심 안내 허브
-- [전체 안내 목록 (16종)](https://biojuho.github.io/joolife-go/go/)
+- [전체 안내 목록 (17종)](https://biojuho.github.io/joolife-go/go/)
 - [개인정보처리방침](https://biojuho.github.io/joolife-go/privacy/)
 
-## 주요 사전 확인 페이지 (16종)
+## 주요 사전 확인 페이지 (17종)
 - [개인회생·파산 지역 상담 사전 확인](https://biojuho.github.io/joolife-go/go/rehab-region/): 2026 기준중위소득 60% · 변호사법 검수 안내
 - [개인회생 자격 자가진단](https://biojuho.github.io/joolife-go/go/rehab-diagnosis/): 4문항 사전 점검 · 소액 채무 공공 무료 안내
+- [인공관절·직업병 산재 보상 사전 확인](https://biojuho.github.io/joolife-go/go/sanjae/): 업무 이력 4문항 · 산재 시효·서류·불복 절차 안내
 - [커튼·블라인드 무료 방문 실측](https://biojuho.github.io/joolife-go/go/curtain/): 창 개수·시공 지역 4문항 사전 확인
 - [신차 장기렌트 총비용 비교 (렌트 전용)](https://biojuho.github.io/joolife-go/go/autolease/): 만 21~69세 · 표시광고법 중요정보 기준
 - [인터넷플러스 가입 비교](https://biojuho.github.io/joolife-go/go/internet/): 방통위 경품고시 상한 기준 · 약정 비교
