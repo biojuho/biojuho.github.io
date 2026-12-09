@@ -1,5 +1,5 @@
 /* ==========================================================================
-   JooLife & Life-Calculator E2E Attribution Tracker v2.1
+   JooLife & Life-Calculator E2E Attribution Tracker v2.2
    Privacy-First · Zero PII · Zero Quiz Answer Payloads · bfcache-Safe
    ==========================================================================
    Guarantees:
@@ -12,6 +12,16 @@
        albarich.com -> subid (200), sens.kr -> subid (200).
        bitl.kr / deg.kr drop query params on 302 -> tracked via timestamp cohort.
    - 100% backward compatible with v1 (window.__lcTrack, __lcCtaTarget, #out).
+
+   v2.2 (2026-12-09)
+   - 캠페인 금지매체 가드: <body data-channel-ban="meta,naver_search,kakao,..."> 가 있으면
+     광고 클릭 ID·utm·리퍼러로 유입 채널을 판별해, 금지 채널 유입에서는 제휴 CTA를
+     중립 링크(data-fallback-url)로 바꾸거나 숨기고 sponsored_blocked 이벤트만 남긴다.
+     (예: 포장이사 24번가 #671은 메타·네이버 검색광고·GFA·카카오·토스·틱톡 홍보 금지)
+   - CTA 노출(cta_view) 계측: 제휴 CTA가 화면에 50% 이상 1초 보이면 1회 기록한다.
+     클릭이 0인 이유가 '안 보임'인지 '안 누름'인지 구분하기 위한 값이다.
+   - 퀴즈 이탈(quiz_abandon) 계측: 시작했지만 완료하지 않은 채 페이지를 떠날 때
+     마지막 단계 번호만 남긴다(선택값은 전송하지 않는다).
    ========================================================================== */
 (function (root) {
   'use strict';
@@ -126,6 +136,83 @@
     };
   }
 
+  /* --------------------------------------------------------------------------
+     캠페인 금지매체 판별 (v2.2)
+     - 광고 클릭 ID는 채널을 거의 확정으로 알려준다(gclid=구글광고, fbclid=메타,
+       ttclid=틱톡, n_media=네이버 검색광고, karrot_cid=당근).
+     - 금지 목록은 페이지가 body[data-channel-ban]에 쉼표로 적는다.
+     - 판별에 실패하면(자연 유입·블로그·당근 카페 등) 아무것도 막지 않는다.
+     -------------------------------------------------------------------------- */
+  var CLICK_ID_CHANNEL = {
+    gclid: 'google_ads',
+    dclid: 'google_ads',
+    fbclid: 'meta',
+    ttclid: 'tiktok',
+    n_media: 'naver_search',
+    karrot_cid: 'daangn',
+  };
+  var SOURCE_CHANNEL = {
+    meta: 'meta', facebook: 'meta', fb: 'meta', instagram: 'meta', ig: 'meta',
+    google: 'google_ads', googleads: 'google_ads', gfa: 'gfa', adwords: 'google_ads',
+    naver: 'naver', nsearch: 'naver_search',
+    kakao: 'kakao', kakaotalk: 'kakao', kakaomoment: 'kakao',
+    toss: 'toss', tiktok: 'tiktok',
+    threads: 'threads', x: 'x', twitter: 'x', band: 'band',
+    daangn: 'daangn', karrot: 'daangn',
+    mobion: 'mobion', creaton: 'creaton', cretion: 'creaton',
+  };
+  var REF_HOST_CHANNEL = {
+    'facebook.com': 'meta', 'm.facebook.com': 'meta', 'instagram.com': 'meta', 'l.instagram.com': 'meta',
+    'tiktok.com': 'tiktok', 'threads.com': 'threads', 'threads.net': 'threads',
+    'x.com': 'x', 'twitter.com': 'x', 't.co': 'x',
+    'band.us': 'band', 'story.kakao.com': 'kakao', 'kakaotalk.com': 'kakao',
+  };
+  var PAID_MEDIUM_RE = /^(cpc|ppc|paid|paidsearch|display|banner)$/;
+
+  function detectChannel(searchStr, referrer, hostname) {
+    var q;
+    try { q = new URLSearchParams(searchStr || ''); } catch (e) { q = { get: function () { return null; } }; }
+    var ids = Object.keys(CLICK_ID_CHANNEL);
+    for (var i = 0; i < ids.length; i++) {
+      if (cleanClickId(q.get(ids[i]))) return CLICK_ID_CHANNEL[ids[i]];
+    }
+    var src = String(q.get('utm_source') || '').toLowerCase().trim();
+    var med = String(q.get('utm_medium') || '').toLowerCase().trim();
+    var srcCh = src ? SOURCE_CHANNEL[src] : null;
+    if (srcCh === 'naver') return (PAID_MEDIUM_RE.test(med) || q.get('n_keyword')) ? 'naver_search' : 'naver_organic';
+    if (srcCh) return srcCh;
+    if (PAID_MEDIUM_RE.test(med) && (src === 'google' || src === 'gfa')) return 'google_ads';
+    try {
+      if (referrer) {
+        var rh = new URL(referrer).hostname.toLowerCase();
+        if (hostname && rh === String(hostname).toLowerCase()) return 'direct';
+        var keys = Object.keys(REF_HOST_CHANNEL);
+        for (var j = 0; j < keys.length; j++) {
+          if (rh === keys[j] || rh.slice(-(keys[j].length + 1)) === '.' + keys[j]) return REF_HOST_CHANNEL[keys[j]];
+        }
+        if (/(^|\.)google\.[a-z.]+$/.test(rh) && /[?&](gclid|gbraid|wbraid)=/.test(referrer)) return 'google_ads';
+      }
+    } catch (e) {}
+    return 'unknown';
+  }
+
+  function parseBanList(raw) {
+    return String(raw || '').toLowerCase().split(/[,\s]+/).filter(function (x) { return !!x; });
+  }
+
+  function isChannelBanned(channel, banRaw) {
+    if (!channel || channel === 'unknown' || channel === 'direct') return false;
+    var ban = parseBanList(banRaw);
+    for (var i = 0; i < ban.length; i++) {
+      var b = ban[i];
+      if (b === channel) return true;
+      // 'sns'·'search_ads' 같은 묶음 표기도 받아들인다
+      if (b === 'sns' && /^(meta|threads|x|band|kakao|tiktok|instagram|snapchat)$/.test(channel)) return true;
+      if (b === 'search_ads' && /^(google_ads|naver_search|gfa)$/.test(channel)) return true;
+    }
+    return false;
+  }
+
   function assignAbDeterministic(uid, expName, variants) {
     var list = (variants && variants.length) ? variants : ['A', 'B'];
     var idx = fnv1a(String(uid || 'anon') + ':' + String(expName || 'exp')) % list.length;
@@ -141,6 +228,11 @@
     decorateUrlWithSubId: decorateUrlWithSubId,
     parseQueryAttribution: parseQueryAttribution,
     assignAbDeterministic: assignAbDeterministic,
+    detectChannel: detectChannel,
+    parseBanList: parseBanList,
+    isChannelBanned: isChannelBanned,
+    CLICK_ID_CHANNEL: CLICK_ID_CHANNEL,
+    SOURCE_CHANNEL: SOURCE_CHANNEL,
     SUBID_PARAM_BY_HOST: SUBID_PARAM_BY_HOST,
     SHORTENER_DROPS_SUBID: SHORTENER_DROPS_SUBID,
   };
@@ -213,6 +305,8 @@
         mirrorHit(base + 'cta-' + src);
         var c = attr && attr.utm_content ? String(attr.utm_content).toLowerCase().replace(/[^a-z0-9_-]/g, '').slice(0, 24) : '';
         if (c) mirrorHit(base + 'cta-' + src + '-' + c);
+      } else if (event === 'cta_view') {
+        mirrorHit(base + 'ctav-' + src);
       } else if (event === 'scroll_depth') {
         if (target === '50' || target === '90') mirrorHit(base + 'c' + target);
       } else if (event === 'page_exit' && extra && typeof extra.dwell_ms === 'number') {
@@ -267,10 +361,17 @@
   }
 
   var attr = parseQueryAttribution(location.search);
+  var pageBanRaw = (d.body && d.body.getAttribute('data-channel-ban')) || '';
+  var channelNow = detectChannel(location.search, d.referrer, host);
+  var bannedChannel = isChannelBanned(channelNow, pageBanRaw) ? channelNow : null;
+  if (bannedChannel) w.__lcChannelBlocked = bannedChannel;
   var activeAb = { exp: null, var: null };
   var sentCount = 0;
   var lastShare = 0;
   var quizStarted = false;
+  var quizCompleted = false;
+  var quizAbandonSent = false;
+  var lastQuizStep = 0;
 
   // Optional Danggeun Pixel Loader (strictly disabled on sensitive verticals with data-pixel="off")
   var pixelAllowed = !(d.body && d.body.getAttribute('data-pixel') === 'off');
@@ -404,10 +505,32 @@
     }
   }
 
+  /* 금지 매체 유입일 때 제휴 CTA를 중립 링크로 바꿉니다(중복 실행해도 안전). */
+  function applyChannelBanOnce(el) {
+    if (!bannedChannel || !el || el.tagName !== 'A') return;
+    if (el.getAttribute('data-channel-blocked')) return;
+    el.setAttribute('data-channel-blocked', bannedChannel);
+    var original = el.getAttribute('href') || '';
+    if (original) el.setAttribute('data-paid-href', original);
+    el.removeAttribute('data-cta');
+    el.removeAttribute('rel');
+    var fb = el.getAttribute('data-fallback-url');
+    if (fb) {
+      el.setAttribute('href', fb);
+      el.setAttribute('rel', 'noopener noreferrer');
+      el.setAttribute('data-fallback-active', 'true');
+    } else {
+      el.style.display = 'none';
+    }
+  }
+
   function decorateAllCtas(scope) {
     try {
       var nodes = (scope || d).querySelectorAll('a[rel*="sponsored"], a[data-cta]');
-      for (var i = 0; i < nodes.length; i++) decorateElementLink(nodes[i]);
+      for (var i = 0; i < nodes.length; i++) {
+        if (bannedChannel) applyChannelBanOnce(nodes[i]);
+        decorateElementLink(nodes[i]);
+      }
     } catch (e) {}
   }
 
@@ -423,10 +546,12 @@
       quizStarted = true;
       send('quiz_start', 'quiz');
     }
+    lastQuizStep = idx;
     // PRIVACY RULE: transmit ONLY step number, NEVER answer values
     send('quiz_step', 'step_' + idx, { quiz_step_idx: idx });
   };
   w.__lcTrackQuizComplete = function () {
+    quizCompleted = true;
     send('quiz_complete', 'done');
     fireKarrotSafe('ViewContent');
   };
@@ -471,6 +596,12 @@
       visibleStart = Date.now();
     }
   });
+  function flushQuizAbandon() {
+    if (!quizStarted || quizCompleted || quizAbandonSent) return;
+    quizAbandonSent = true;
+    send('quiz_abandon', 'step_' + (lastQuizStep || 0), { quiz_step_idx: lastQuizStep || 0 });
+  }
+  w.addEventListener('pagehide', flushQuizAbandon);
   w.addEventListener('pagehide', flushDwell);
   w.addEventListener('pageshow', function (ev) {
     visibleStart = Date.now();
@@ -510,6 +641,51 @@
     }
   } catch (e) {}
 
+  // CTA 노출 계측 (cta_view): 50% 이상 1초 보인 제휴 CTA를 슬롯당 1회 기록
+  var ctaViewSent = {};
+  function trackCtaView(el) {
+    try {
+      if (!el || el.getAttribute('data-channel-blocked')) return;
+      var holder = el.closest ? el.closest('[data-campaign]') : null;
+      var slot = el.getAttribute('data-cta-slot') || el.id || 'cta';
+      var key = slot + '|' + (holder ? holder.getAttribute('data-campaign') : '');
+      if (ctaViewSent[key]) return;
+      ctaViewSent[key] = true;
+      var u = new URL(el.getAttribute('href') || '#', location.href);
+      send('cta_view', ctaTarget(el, u), {
+        cta_slot: slot,
+        campaign_id: holder ? holder.getAttribute('data-campaign') : undefined,
+      });
+    } catch (e) {}
+  }
+  try {
+    if (w.IntersectionObserver && d.body) {
+      var ctaVisibleAt = {};
+      var ctaIO = new IntersectionObserver(function (entries) {
+        for (var i = 0; i < entries.length; i++) {
+          var en = entries[i];
+          var t = en.target;
+          if (!t || !t.__lcIx) t.__lcIx = Math.random().toString(36).slice(2);
+          var k = t.__lcIx;
+          if (en.intersectionRatio >= 0.5 && en.isIntersecting) {
+            if (!ctaVisibleAt[k]) {
+              ctaVisibleAt[k] = setTimeout(function (node) {
+                if (node.isConnected) trackCtaView(node);
+              }, 1000, t);
+            }
+          } else if (ctaVisibleAt[k]) {
+            clearTimeout(ctaVisibleAt[k]);
+            delete ctaVisibleAt[k];
+          }
+        }
+      }, { threshold: [0, 0.5, 1] });
+      w.__lcObserveCta = function () {
+        var nodes = d.querySelectorAll('a[rel*="sponsored"], a[data-cta]');
+        for (var i = 0; i < nodes.length; i++) ctaIO.observe(nodes[i]);
+      };
+    }
+  } catch (e) {}
+
   // FAQ open tracking
   d.addEventListener('toggle', function (e) {
     var t = e.target;
@@ -522,8 +698,16 @@
   // Unified Click Handler (Capture Phase ensures SubID is attached BEFORE navigation)
   d.addEventListener('click', function (e) {
     try {
-      var el = e.target && e.target.closest ? e.target.closest('a,button,[data-share],[data-cta]') : null;
+      var el = e.target && e.target.closest ? e.target.closest('a,button,[data-share],[data-cta],[data-channel-blocked]') : null;
       if (!el) return;
+      if (el.getAttribute && el.getAttribute('data-channel-blocked')) {
+        var paidHref = el.getAttribute('data-paid-href') || '';
+        if (!el.getAttribute('data-fallback-active') && paidHref) {
+          e.preventDefault();
+          send('sponsored_blocked', el.getAttribute('data-channel-blocked'));
+          return;
+        }
+      }
 
       if (el.matches('[data-share],.share,[aria-label*="공유"]')) {
         send('share', el.getAttribute('data-share') || el.textContent.trim().slice(0, 40));
@@ -574,9 +758,18 @@
 
   function bootstrapPage() {
     initDeclarativeAb();
+    if (bannedChannel) {
+      decorateAllCtas(d);
+      try {
+        var note = d.getElementById('channelBlockNote');
+        if (note) note.hidden = false;
+      } catch (e) {}
+    }
     decorateAllCtas(d);
     loadKarrotPixelIfConfigured();
     send('pageview');
+    if (bannedChannel) send('sponsored_blocked', bannedChannel);
+    try { if (w.__lcObserveCta) w.__lcObserveCta(); } catch (e) {}
   }
 
   if (d.readyState === 'loading') {

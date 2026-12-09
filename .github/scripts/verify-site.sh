@@ -77,6 +77,7 @@ ad_pages=(
   joolife-go/go/index.html
   joolife-go/go/rehab-region/index.html
   joolife-go/go/rehab-diagnosis/index.html
+  joolife-go/go/sanjae/index.html
   joolife-go/go/curtain/index.html
   joolife-go/go/autolease/index.html
   joolife-go/go/internet/index.html
@@ -92,7 +93,7 @@ ad_pages=(
   joolife-go/go/pass/index.html
   joolife-go/go/mimac-event/index.html
 )
-[ "${#ad_pages[@]}" -eq 17 ]
+[ "${#ad_pages[@]}" -eq 18 ]
 for f in "${ad_pages[@]}"; do
   [ -f "$f" ] || { echo "Missing ad landing: $f" >&2; exit 1; }
   grep -qi '<meta name="robots" content="noindex,follow">' "$f" || { echo "Missing noindex: $f" >&2; exit 1; }
