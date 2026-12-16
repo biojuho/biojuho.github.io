@@ -48,6 +48,11 @@
       내 업무 이력 4문항 확인하기
       <small>진단·수술 여부와 상관없이 확인 가능</small>
     </a>
+    <a class="cta cta-alt" id="heroPaidCta" href="https://albarich.com/pt/NTv159m1Ao" target="_blank" rel="sponsored nofollow noopener noreferrer" data-cta="albarich_sanjae_885" data-cta-slot="hero_paid">
+      산재 보상 상담 가능 여부 바로 확인 (광고)
+      <small>제휴 보상센터 상담 페이지로 이동 · 승인·금액은 근로복지공단 심사로 결정</small>
+    </a>
+    <p class="micro-trust">4문항 확인은 무료 · 이름·연락처 입력 없음 · 아래 상담 버튼은 제휴 광고입니다</p>
   </section>
 
   <!-- Block 2: Fact table -->
@@ -256,6 +261,8 @@
     };
     var p = new URLSearchParams(location.search);
     var hookKey = p.get('hook');
+    // 2026-12-16: 블로그 글 링크의 utm_content(1215-c1·c2 = 인공관절·복수장해)에 맞춰 첫 화면 제목을 자동 선택한다.
+    if (!hookKey && /1215-c[12]/i.test(p.get('utm_content') || '')) hookKey = 'joint';
     var h1El = document.getElementById('heroH1');
     var leadEl = document.getElementById('heroLead');
     if (hookKey && HOOKS[hookKey]) {
@@ -316,6 +323,7 @@
   var resMeta = document.getElementById('resMeta');
   var publicFallback = document.getElementById('publicFallback');
   var resultCta = document.getElementById('resultCta');
+  var heroPaidCta = document.getElementById('heroPaidCta');
   var publicCta = document.getElementById('publicCta');
   var stickyTitle = document.getElementById('stickyTitle');
   var stickySub = document.getElementById('stickySub');
@@ -377,6 +385,7 @@
       resDesc.textContent = '요양 일정·보정·추가 신청은 진행 중인 사건 기준으로 확인해야 합니다. 근로복지공단 콜센터 1588-0075 또는 토탈서비스에서 먼저 확인하세요.';
       publicFallback.style.display = 'block';
       resultCta.classList.add('is-hidden');
+      if (heroPaidCta) heroPaidCta.classList.add('is-hidden');
       setStickyPublic('공단 진행 건 안내', '토탈서비스 · 1588-0075');
     } else if (isDenied) {
       resBadge.textContent = '불승인 대응 기한 확인';
@@ -384,6 +393,7 @@
       resDesc.textContent = '불승인 사유서와 진단 근거를 확인한 뒤 심사청구 서류를 준비하는 절차입니다. 기한이 지나면 다툴 수 없으므로 남은 기간을 먼저 확인하세요.';
       publicFallback.style.display = 'none';
       resultCta.classList.remove('is-hidden');
+      if (heroPaidCta) heroPaidCta.classList.remove('is-hidden');
       setStickyPaid();
     } else {
       resBadge.textContent = state.knee === 'pain' ? '진단 전 준비 단계' : '확인 가능 구간';
@@ -395,6 +405,7 @@
         : '업무와 질병의 상당인과관계가 인정되어야 하므로 진단서·영상자료·업무 이력 자료가 필요합니다. 보험급여 청구권은 원칙적으로 3년이므로 진단 시점을 먼저 확인하세요.';
       publicFallback.style.display = 'none';
       resultCta.classList.remove('is-hidden');
+      if (heroPaidCta) heroPaidCta.classList.remove('is-hidden');
       setStickyPaid();
     }
     if (typeof window.__lcTrackQuizComplete === 'function') window.__lcTrackQuizComplete();
@@ -432,6 +443,7 @@
     resultBox.classList.remove('is-show', 'is-warn');
     publicFallback.style.display = 'none';
     resultCta.classList.remove('is-hidden');
+    if (heroPaidCta) heroPaidCta.classList.remove('is-hidden');
     toastMsg.textContent = '';
     setStickyDefault();
     updateProgress();

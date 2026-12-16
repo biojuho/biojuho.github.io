@@ -309,6 +309,14 @@ h3 { font-size: 16px; line-height: 1.42; font-weight: 700; color: var(--ink); }
 .cta:hover { background: var(--blue-hover); color: #FFFFFF; }
 .cta small { display: block; font-size: 13px; font-weight: 600; color: #FFFFFF; margin-top: 2px; }
 .cta.is-hidden { display: none !important; }
+/* 2026-12-16: 첫 화면(hero) 보조 제휴 CTA — 4문항 전에 상담으로 바로 갈 수 있는 두 번째 경로 */
+.cta.cta-alt {
+  margin-top: 10px;
+  background: var(--surface); color: var(--blue);
+  border: 1.5px solid var(--blue); box-shadow: none;
+}
+.cta.cta-alt:hover { background: var(--blue-soft); color: var(--blue); }
+.cta.cta-alt small { color: var(--body); }
 
 .cta-sub-row { display: flex; gap: 8px; margin-top: 10px; flex-wrap: wrap; }
 .btn-ghost {
