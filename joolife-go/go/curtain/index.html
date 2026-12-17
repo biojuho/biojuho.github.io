@@ -48,6 +48,11 @@
       내 조건 4문항 먼저 확인하기
       <small>시공 지역·시기 적합 여부 바로 확인</small>
     </a>
+    <a class="cta cta-alt" id="heroPaidCta" href="https://appu.kr/?i=12541809" target="_blank" rel="sponsored nofollow noopener noreferrer" data-cta="adlix_curtain_6936826" data-cta-slot="hero_paid" data-fallback-url="https://biojuho.github.io/life-calculator/tools/moving/">
+      내 지역이 무료 방문 실측 대상인지 바로 확인 (광고)
+      <small>제휴사 공식 방문견적 신청 페이지로 이동 · 실측·견적 무료, 계약 강요 없음</small>
+    </a>
+    <p class="micro-trust">4문항 확인은 무료 · 이름·연락처 입력 없음 · 아래 상담 버튼은 제휴 광고입니다</p>
   </section>
 
   <!-- Block 2: Native 3-Step Visual Diagram (Readable >= 13.5px at 360px) -->
@@ -279,6 +284,7 @@
   var resMeta = document.getElementById('resMeta');
   var laterFallback = document.getElementById('laterFallback');
   var resultCta = document.getElementById('resultCta');
+  var heroPaidCta = document.getElementById('heroPaidCta');
   var stickyTitle = document.getElementById('stickyTitle');
   var stickySub = document.getElementById('stickySub');
   var stickyCta = document.getElementById('stickyCta');
@@ -343,6 +349,7 @@
         : '원단 단종·일정 변경이 잦아 시공 2~4주 전에 방문 실측을 잡는 편이 정확합니다. 아래 버튼으로 링크를 저장해 두세요.';
       laterFallback.style.display = 'block';
       resultCta.classList.add('is-hidden');
+      if (heroPaidCta) heroPaidCta.classList.add('is-hidden');
       setStickyHold();
     } else {
       resBadge.textContent = '방문 실측 신청 가능 구간';
@@ -352,6 +359,7 @@
         (state.windows === 'idk' ? '창 개수를 모르셔도 방문 기사가 현장에서 직접 확인합니다.' : '견적을 들은 뒤 시공 진행 여부를 스스로 결정하세요.');
       laterFallback.style.display = 'none';
       resultCta.classList.remove('is-hidden');
+      if (heroPaidCta) heroPaidCta.classList.add('is-hidden');
       setStickyPaid();
     }
     if (typeof window.__lcTrackQuizComplete === 'function') window.__lcTrackQuizComplete();
@@ -389,6 +397,7 @@
     resultBox.classList.remove('is-show', 'is-warn');
     laterFallback.style.display = 'none';
     resultCta.classList.remove('is-hidden');
+    if (heroPaidCta) heroPaidCta.classList.remove('is-hidden');
     toastMsg.textContent = '';
     setStickyDefault();
     updateProgress();
