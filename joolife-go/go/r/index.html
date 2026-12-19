@@ -25,7 +25,9 @@
   <h1>안내 페이지로 이동합니다</h1>
   <p id="msg">잠시만 기다려 주세요. 자동으로 넘어가지 않으면 아래 버튼을 눌러 주세요.</p>
   <p><a class="btn" id="go" href="#" rel="nofollow sponsored noopener">계속하기</a></p>
-  <p class="small">이 페이지에는 광고(제휴) 링크가 포함되어 있습니다. 운영: 쥬라프 · 문의 biojuho@gmail.com</p>
+  <p class="small" id="fallback" hidden><a href="/joolife-go/go/" rel="noopener">안내 페이지 목록 보기</a></p>
+  <noscript><p class="small">자바스크립트가 꺼져 있어 자동으로 이동하지 않습니다. 안내 페이지 목록에서 확인해 주세요.</p></noscript>
+  <p class="small">이 페이지에는 광고(제휴) 링크가 포함되어 있습니다. 운영: 쥬라프(사업자등록번호 266-31-02086) · 문의 biojuho@gmail.com</p>
 </div>
 <script>
 (function () {
@@ -44,7 +46,9 @@
   var src = SRC_OK[srcRaw] ? srcRaw : (srcRaw ? 'other' : (document.referrer ? 'other' : 'none'));
 
   var btn = document.getElementById('go'), msg = document.getElementById('msg');
-  if (!c) { msg.textContent = '주소가 올바르지 않습니다.'; return; }
+  var fallback = document.getElementById('fallback');
+  function showFallback() { if (fallback) fallback.hidden = false; }
+  if (!c) { msg.textContent = '주소가 올바르지 않습니다.'; showFallback(); return; }
 
   function day() {
     var t = new Date(Date.now() + 9 * 3600 * 1000), p = function (x) { return (x < 10 ? '0' : '') + x; };
@@ -79,9 +83,9 @@
     .then(function (r) { return r.json(); })
     .then(function (map) {
       var v = map[c];
-      if (!v) { msg.textContent = '이 안내는 종료되었습니다.'; return; }
-      var u; try { u = new URL(v); } catch (e) { msg.textContent = '주소가 올바르지 않습니다.'; return; }
-      if (ALLOW.indexOf(u.hostname) < 0) { msg.textContent = '이동할 수 없는 주소입니다.'; return; }
+      if (!v) { msg.textContent = '이 안내는 종료되었습니다.'; showFallback(); return; }
+      var u; try { u = new URL(v); } catch (e) { msg.textContent = '주소가 올바르지 않습니다.'; showFallback(); return; }
+      if (ALLOW.indexOf(u.hostname) < 0) { msg.textContent = '이동할 수 없는 주소입니다.'; showFallback(); return; }
       /* UTM은 우리 페이지 주소에만 붙인다 — 광고주 링크는 파라미터를 바꾸지 않고 그대로 넘긴다 */
       btn.setAttribute('href', v);
       btn.setAttribute('data-campaign', 'r_' + c);
